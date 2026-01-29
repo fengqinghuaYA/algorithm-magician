@@ -33,6 +33,12 @@ am start /absolute/path/to/folder
 - ✅ 后台运行，不阻塞终端
 - ✅ 自动记录日志
 - ✅ 防止重复启动
+- ✅ 自动读取当前目录的 `.magician.config.js` 配置文件
+
+**配置文件查找规则：**
+- 程序会在**运行命令时的当前目录**查找 `.magician.config.js`
+- 如果找不到配置文件，将使用默认配置
+- 监控路径也是相对于**运行命令时的当前目录**
 
 **输出示例：**
 ```
@@ -110,10 +116,41 @@ cat /tmp/algorithm-magician.log
 
 ## 典型工作流程
 
-### 场景 1：日常使用
+### 场景 1：在特定项目中使用
 
 ```bash
-# 1. 启动程序
+# 1. 进入你的算法题目录
+cd ~/Documents/my-algorithms
+
+# 2. 创建配置文件（如果还没有）
+cat > .magician.config.js << 'EOF'
+module.exports = {
+  watchPath: './problems',
+  solveMarker: '@solve',
+  ai: {
+    baseURL: 'https://ark.cn-beijing.volces.com/api/v3',
+    apiKey: 'your-api-key',
+    model: 'deepseek-v3-2-251201'
+  },
+  typingEffect: true,
+  outputMode: 'all'
+};
+EOF
+
+# 3. 启动程序（会自动读取当前目录的配置）
+am start
+
+# 4. 在 problems 文件夹中创建/编辑算法题文件
+# （程序会自动检测并处理）
+
+# 5. 完成后停止程序
+am kill
+```
+
+### 场景 2：快速使用（不需要配置文件）
+
+```bash
+# 1. 启动程序（使用默认配置）
 am start
 
 # 2. 在监控的文件夹中创建/编辑算法题文件

@@ -20,7 +20,11 @@ npm install
 
 ## ⚙️ 配置文件
 
-在项目根目录创建 `.magician.config.js` 配置文件：
+在需要使用的目录创建 `.magician.config.js` 配置文件：
+
+**注意：**
+- 使用全局命令（`am start`）时，程序会读取**运行命令时的当前目录**的配置文件
+- 使用传统方式（`node index.js`）时，程序会读取执行命令时的当前目录的配置文件
 
 ```javascript
 module.exports = {
