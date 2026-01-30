@@ -9,6 +9,10 @@ module.exports = {
   // 解题标识符（出现在注释前三行时触发 AI 解题）
   solveMarker: '@solve',
 
+
+  // 输出的变成语言
+  language: 'JavaScript',
+
   // AI 大模型配置
   ai: {
     // API 基础 URL
@@ -22,7 +26,7 @@ module.exports = {
   },
 
   // 打字机效果开关
-  typingEffect: true,
+  typingEffect: false,
 
   // 打字机速度配置（仅在 typingEffect 为 true 且 outputMode 为 'write' 时生效）
   typingSpeed: {

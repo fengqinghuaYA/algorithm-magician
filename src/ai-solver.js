@@ -23,21 +23,22 @@ class AISolver {
    */
   buildPrompt(parseResult) {
     const { title, description, code, mode } = parseResult;
+    const language = this.config.getLanguage();
 
     if (mode === 'new') {
-      return `你是一位算法专家。现在有一道算法题需要你解答。
+      return `你是一位算法专家。现在有一道算法题需要你解答(你的解答尽可能的降低时间复杂度，才能凸显你的算法能力)。
 
 题目标题：${title ?? "无题目标题"}
 题目描述：${description}
 
-请编写 JavaScript 代码来解决这道题。要求：
-1. 只输出纯净的 JavaScript 代码，不要任何解释文字
+请编写 ${language} 代码来解决这道题。要求：
+1. 只输出纯净的 ${language} 代码，不要任何解释文字
 2. 不要使用 markdown 代码块格式（不要使用 \`\`\`）
 3. 必须按照牛客网 ACM 模式处理输入输出，使用 Node.js 的 readline 模块读取输入
 4. 代码应该包含完整的输入处理逻辑和输出逻辑
 5. 直接输出可以运行的完整代码`;
     } else {
-      return `你是一位算法专家。现在有一道算法题，我已经尝试编写了代码，但可能存在问题。请帮我改进或修复代码。
+      return `你是一位算法专家。现在有一道算法题，我已经尝试编写了代码，但可能存在问题。请帮我改进或修复代码(你的解答尽可能的降低时间复杂度，才能凸显你的算法能力)。
 
 题目标题：${title}
 题目描述：${description}
@@ -46,7 +47,7 @@ class AISolver {
 ${code}
 
 请改进或修复这段代码。要求：
-1. 只输出纯净的 JavaScript 代码，不要任何解释文字
+1. 只输出纯净的 ${language} 代码，不要任何解释文字
 2. 不要使用 markdown 代码块格式（不要使用 \`\`\`）
 3. 必须按照牛客网 ACM 模式处理输入输出，使用 Node.js 的 readline 模块读取输入
 4. 代码应该包含完整的输入处理逻辑和输出逻辑

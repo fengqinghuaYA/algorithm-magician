@@ -161,6 +161,13 @@ class Config {
   isTypingEffectEnabled() {
     return this.userConfig.typingEffect !== false;
   }
+
+  /**
+   * 获取变成语言
+   */
+  getLanguage() {
+    return this.userConfig.language || 'JavaScript';
+  }
 }
 
 module.exports = Config;
