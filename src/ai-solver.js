@@ -33,6 +33,31 @@ class AISolver {
   }
 
   /**
+   * 检测题目类型
+   * @param {string} description - 题目描述
+   * @returns {'choice'|'blank'|'algorithm'}
+   */
+  detectQuestionType(description) {
+    if (!description) return "algorithm";
+
+    // 选择题特征：包含选项标记 A. B. C. D. 或 A) B) C) D) 或 A、B、C、D
+    const choicePattern =
+      /[A-D][.．、)]\s*\S.*\n.*[A-D][.．、)]\s*\S/s;
+    const choiceKeywords = /选择题|单选|多选|以下.*正确|以下.*错误|下列.*说法/;
+    if (choicePattern.test(description) || choiceKeywords.test(description)) {
+      return "choice";
+    }
+
+    // 填空题特征：包含空格标记
+    const blankPattern = /_{2,}|[（(]\s*[)）]|填空/;
+    if (blankPattern.test(description)) {
+      return "blank";
+    }
+
+    return "algorithm";
+  }
+
+  /**
    * 构建提示词
    * @param {Object} parseResult - 解析结果
    * @returns {string}
@@ -40,6 +65,33 @@ class AISolver {
   buildPrompt(parseResult) {
     const { title, description, code, mode } = parseResult;
     const language = this.config.getLanguage();
+    const questionType = this.detectQuestionType(description);
+
+    if (questionType === "choice") {
+      return `
+你是一位知识专家，请解答以下选择题。
+
+题目标题：${title ?? "无题目标题"}
+题目描述：${description}
+
+要求：
+1. 只输出正确答案的选项字母（如 A、B、C 或 D）
+2. 不要输出任何解释文字
+3. 如果是多选题，直接输出所有正确选项，如 "AB" 或 "ACD"`;
+    }
+
+    if (questionType === "blank") {
+      return `
+你是一位知识专家，请解答以下填空题。
+
+题目标题：${title ?? "无题目标题"}
+题目描述：${description}
+
+要求：
+1. 只输出填空的答案内容
+2. 不要输出任何解释文字
+3. 如果有多个空，用顿号（、）分隔`;
+    }
 
     if (mode === "new") {
       return `
@@ -90,8 +142,16 @@ ${code}
       // 获取完整对话历史
       const messages = this.contextManager.getContext(filePath);
 
+      const questionType = this.detectQuestionType(parseResult.description);
+      const typeLabels = {
+        choice: "选择题",
+        blank: "填空题",
+        algorithm: "算法题",
+      };
+
       console.log(`🤖 正在调用 AI 解题...`);
       console.log(`   题目: ${parseResult.title}`);
+      console.log(`   类型: ${typeLabels[questionType]}`);
       console.log(
         `   模式: ${parseResult.mode === "new" ? "新增作答" : "修改作答"}`,
       );

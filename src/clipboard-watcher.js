@@ -57,7 +57,7 @@ class ClipboardWatcher {
         this.isProcessing = false;
       }
     } catch (error) {
-      // 静默处理错误
+      console.error(`❌ 剪切板读取失败: ${error.message}`);
     }
   }
 
